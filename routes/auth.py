@@ -1,6 +1,12 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, current_app
 from flask_login import login_user, logout_user, current_user, login_required
-from werkzeug.urls import url_parse
+try:
+    from werkzeug.urls import url_parse
+except ImportError:
+    from urllib.parse import urlparse
+
+    def url_parse(url):
+        return urlparse(url)
 from datetime import datetime, timedelta
 import uuid
 import secrets

@@ -1,178 +1,96 @@
-# Eviction Management System [![Awesome](https://cdn.rawgit.com/sindresorhus/awesome/d7305f38d29fed78fa85652e3a63e154dd8e8829/media/badge.svg)](https://github.com/sindresorhus/awesome)
+# EvictData
 
-![Eviction Management System Logo](static/img/logo.png)
+EvictData is a Flask demonstration for exploring eviction-case records, estimating timelines, importing CSV data, and generating local reports.
 
-A comprehensive platform for landlords and tenants to track eviction cases, calculate timelines, and manage the eviction process efficiently.
+## Current status
 
-## Why Choose Our Eviction Management System?
+The supported demo is the file-backed simplified application in `simplified_app.py`. It is intended for local development and demonstration, not production legal use.
 
-Our system provides a centralized solution for tracking eviction cases, calculating timelines, and generating reports. It helps landlords, property managers, and tenants navigate the complex eviction process with clarity and transparency.
+| Area | Current status |
+|---|---|
+| Timeline calculator | Implemented in the simplified app |
+| Eviction list/detail/update | Implemented with local JSON storage |
+| CSV import | Implemented |
+| JSON/report generation | Implemented locally |
+| Stripe checkout | Present, requires test credentials and configuration |
+| Authentication/database mode | Partial and not yet the supported quick-start |
 
-## Table of Contents
+Eviction timelines vary by jurisdiction. This software provides estimates only and does not provide legal advice.
 
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Installation](#installation)
-- [Dependencies](#dependencies)
-- [Usage](#usage)
-- [Value for Users](#value-for-users)
-- [Stripe Integration](#stripe-integration)
-- [Contributing](#contributing)
-- [License](#license)
-- [Disclaimer](#disclaimer)
+## Quick start
 
-## Features
+Requires Python 3.9 or newer.
 
-- **CSV Import Tool**: Import eviction data from CSV files with flexible column mapping
-- **Timeline Calculator**: Calculate eviction timelines based on filing dates or writ dates
-- **Eviction Management**: Track and update eviction cases through each stage of the process
-- **Report Generation**: Create and export reports in various formats (JSON, Markdown, PDF)
-- **Financial Tracking**: Monitor judgment amounts, payments, and balances
-- **Email Notifications**: Send updates to landlords and tenants
-- **Stripe Integration**: Process payments for subscription plans
-
-## Project Structure
-
-```
-eviction-management-system/
-├── app.py                  # Main application file
-├── simplified_app.py       # Simplified version with core functionality
-├── eviction_timeline_calculator.py # Timeline calculation logic
-├── csv_import_tools.py     # CSV import utilities
-├── models/                 # Database models
-├── routes/                 # Route handlers
-├── static/                 # Static assets (CSS, JS, images)
-├── templates/              # HTML templates
-├── uploads/                # Uploaded CSV files
-├── reports/                # Generated reports
-├── eviction_data/          # Eviction data storage
-└── .env                    # Environment variables
+```bash
+git clone https://github.com/MitchelGerman/EvictData.git
+cd EvictData
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python run_app.py
 ```
 
-## Installation
+On macOS or Linux, activate the environment with `source .venv/bin/activate`. On Windows, use `.venv\Scripts\activate`.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/eviction-management-system.git
-   cd eviction-management-system
-   ```
+Open `http://localhost:5000`.
 
-2. **Set up a virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+Copy `.env.example` to `.env` only if you need optional Stripe or database configuration. The demo can run without `.env`.
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Usage examples
 
-4. **Set up environment variables**
-   Create a `.env` file in the root directory with the following variables:
-   ```
-   STRIPE_SECRET_KEY=your_stripe_secret_key
-   STRIPE_PUBLIC_KEY=your_stripe_public_key
-   SECRET_KEY=your_flask_secret_key
-   ```
+### Calculate a timeline
 
-5. **Run the application**
-   ```bash
-   python app.py
-   # Or for the simplified version:
-   # python simplified_app.py
-   ```
+1. Open `/timeline_calculator`.
+2. Enter a filing date or writ date.
+3. Review the estimated service, court, judgment, writ, and eviction dates.
 
-6. **Access the application**
-   Open your web browser and navigate to `http://localhost:5000`
+Example input:
 
-## Dependencies
+```text
+filing date: 2025-01-01
+```
 
-- Flask: Web framework
-- Pandas: Data manipulation and analysis
-- Stripe: Payment processing
-- SQLAlchemy: ORM for database operations
-- Flask-Login: User authentication
-- Bootstrap: Front-end framework
-- Font Awesome: Icons
+The simplified app applies the values in `AVERAGE_TIMELINES` in `simplified_app.py`; users must verify any result against current local law and court rules.
 
-## Usage
+### Import and review eviction data
 
-### Importing CSV Files
+1. Open `/import`.
+2. Upload a CSV file.
+3. Review column mapping and preview.
+4. Confirm the import.
 
-1. Navigate to the Import page
-2. Upload your CSV file containing eviction data
-3. Map the columns to the appropriate database fields
-4. Review the preview and confirm the import
+No real eviction records are required for the demo. Do not upload confidential or production data to an untrusted environment.
 
-### Calculating Eviction Timelines
+### API smoke check
 
-1. Navigate to the Timeline Calculator
-2. Enter either a filing date or a writ date
-3. The system will calculate and display the timeline
+```bash
+curl http://localhost:5000/api/health
+curl http://localhost:5000/api/evictions
+```
 
-### Managing Eviction Cases
+## Project structure
 
-1. Navigate to the Evictions page to view all cases
-2. Filter cases by status, date range, or search terms
-3. Click on a case to view details
-4. Update status, send notifications, or generate reports
+```text
+app.py                          Full-mode Flask application; partial
+eviction_timeline_calculator.py Separate SQLite/Stripe calculator
+local_app.py                    Alternate local JSON entrypoint
+simplified_app.py               Supported file-backed demo
+run_app.py                      Demo launcher on port 5000
+routes/                         Available full-mode blueprints
+models/                         SQLAlchemy models
+templates/                      Jinja templates
+static/                         CSS and JavaScript assets
+tests/                          Automated pytest coverage
+docs/                           Architecture and implementation notes
+```
 
-### Setting Up Stripe Integration
+## Architecture
 
-1. Create a Stripe account at https://stripe.com
-2. Obtain your API keys from the Stripe Dashboard
-3. Add your Stripe API keys to the `.env` file
-4. Configure your products and prices in the Stripe Dashboard
-5. Update the `PRICE_IDS` dictionary in your application with your Stripe price IDs
+The demo stores eviction records in `eviction_data/evictions.json` and creates JSON or Markdown-style reports in `reports/`. It uses Flask routes and Jinja templates, with CSV and data-processing helpers in `csv_import_tools.py` and timeline logic in `simplified_app.py`.
 
-## Value for Users
+Full database and authentication work is only partially implemented. The repository does not currently guarantee a production-ready PostgreSQL deployment.
 
-### For Landlords
-
-- Track all eviction cases in one place
-- Calculate accurate timelines for the eviction process
-- Generate reports for financial and legal purposes
-- Save time with CSV import functionality
-- Process payments securely through Stripe
-
-### For Tenants
-
-- Understand the eviction process and timeline
-- Receive notifications about case updates
-- Access financial information about their case
-- Stay informed about important dates
-
-### For Property Managers
-
-- Manage multiple properties and tenants
-- Track eviction cases across all properties
-- Generate reports for property owners
-- Monitor financial aspects of eviction cases
-
-## Stripe Integration
-
-This application uses Stripe for processing subscription payments. To set up Stripe:
-
-1. **Create a Stripe Account**
-   Sign up at https://stripe.com and activate your account
-
-2. **Get Your API Keys**
-   - Go to Developers > API keys in your Stripe Dashboard
-   - Use test keys for development and live keys for production
-
-3. **Create Products and Prices**
-   - Go to Products > Add Product in your Stripe Dashboard
-   - Create products for your subscription plans (Basic, Pro, Enterprise)
-   - Note the price IDs for each product
-
-4. **Update Your Configuration**
-   - Add your Stripe API keys to the `.env` file
-   - Update the `PRICE_IDS` dictionary in your application with your price IDs
-
-5. **Testing Payments**
-   - Use Stripe's test cards to test the payment flow
-   - Test card: 4242 4242 4242 4242, any future date, any CVC, any ZIP
+See [SETUP.md](SETUP.md) for setup details and [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow.
 
 ## Contributing
 
