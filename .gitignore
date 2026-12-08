@@ -7,3 +7,14 @@ venv/
 build/
 dist/
 *.egg-info/
+node_modules/
+instance/
+uploads/
+reports/
+eviction_data/
+eviction_analysis/
+marshal_eviction_analysis/
+*.log
+*.db
+*.sqlite
+*.sqlite3

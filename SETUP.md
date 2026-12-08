@@ -1,152 +1,85 @@
-# Eviction Management System Setup Guide
+# Setup
 
-This guide will help you set up and run the Eviction Management System in either full mode or simplified local mode.
+## Supported demo
 
-## Prerequisites
+The maintained local demonstration is the file-backed simplified application.
 
-- Python 3.9+ installed
-- pip package manager
-- Virtual environment (recommended)
+### Prerequisites
 
-## Setup Instructions
+- Python 3.9 or newer
+- `pip`
+- A virtual environment
 
-1. **Clone the Repository**
-
-   ```bash
-   git clone <repository-url>
-   cd eviction-management-system
-   ```
-
-2. **Create and Activate Virtual Environment**
-
-   ```bash
-   # Windows
-   python -m venv .venv
-   .venv\Scripts\activate
-
-   # macOS/Linux
-   python -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install Dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Set Up Environment Variables**
-
-   Copy the `.env.example` file to `.env` and update the values as needed:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Then edit `.env` with your preferred text editor to set your database URL, secret keys, and other configurations.
-
-## Running the Application
-
-### Simplified Local Mode
-
-The simplified local mode uses an in-memory/file-based JSON database for evictions and doesn't require a database server. This is perfect for development, demonstrations, or quick testing.
+### Install and run
 
 ```bash
-python local_app.py
+git clone https://github.com/MitchelGerman/EvictData.git
+cd EvictData
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python run_app.py
 ```
 
-This will start the server at http://localhost:5000
+Windows activation:
 
-Features in local mode:
-- Eviction listing and management
-- Timeline calculator
-- Reports generation
-- No user authentication required
-- File-based JSON storage
+```powershell
+.venv\Scripts\activate
+```
 
-### Full Mode
+The demo opens at `http://localhost:5000`.
 
-The full mode uses a PostgreSQL database and includes all features including user authentication, property management, tenant tracking, and more.
+## Optional environment configuration
 
-1. **Set up the database**
+Copy `.env.example` to `.env` when enabling optional integrations:
 
-   Ensure your PostgreSQL database is running and the connection URL is set in your `.env` file.
+```bash
+cp .env.example .env
+```
 
-2. **Initialize the database**
+Stripe keys and database settings are optional for the supported demo. Do not commit `.env` or real credentials.
 
-   ```bash
-   flask db init
-   flask db migrate -m "Initial migration"
-   flask db upgrade
-   ```
+## Demo behavior
 
-3. **Run the application**
+- Eviction records are loaded from `eviction_data/evictions.json`.
+- Reports are written under `reports/`.
+- CSV uploads are written under `uploads/`.
+- Timeline values are estimates defined in `simplified_app.py`.
+- Running `run_app.py` seeds sample data when no local records exist.
 
-   ```bash
-   python app.py
-   ```
+## Tests
 
-   This will start the server at http://localhost:5000
+```bash
+python -m pytest
+```
 
-Features in full mode:
-- User authentication and role-based access control
-- Property and tenant management
-- Lease management
-- Eviction case management
-- Document management
-- Reporting and analytics
-- Email notifications
-- API endpoints
+The test suite uses Flask's test client and does not require PostgreSQL or live Stripe credentials.
 
-## Development Notes
+## Full mode status
 
-### Models
+`app.py` contains a partial SQLAlchemy/Flask-Login implementation. It is not a supported production setup because migration, database, and several route modules are incomplete or absent. Do not use the migration commands below until a migration directory and complete route set exist.
 
-The application uses SQLAlchemy for database models. The main models are:
-- User - Authentication and user management
-- Property - Property information 
-- Tenant - Tenant information
-- Lease - Lease agreements
-- Eviction - Eviction cases and timeline
-- Document - Document storage and management
-- Report - Report generation and storage
-
-### Routes
-
-The application is organized into blueprint modules:
-- auth_bp - Authentication and user management
-- property_bp - Property management
-- tenant_bp - Tenant management
-- lease_bp - Lease management
-- eviction_bp - Eviction management
-- document_bp - Document management
-- report_bp - Report generation
-- api_bp - API endpoints
-
-### Front-end
-
-The application uses:
-- Bootstrap 5 for UI components
-- Font Awesome for icons
-- Custom CSS for styling
-- Vanilla JavaScript for interactivity
+The SQLite fallback in `eviction_timeline_calculator.py` is a separate application with its own routes and authentication model. It is not the demo launcher documented above.
 
 ## Troubleshooting
 
-If you encounter issues, check these common problems:
+### Module not found
 
-1. **Database Connection Issues**
-   - Verify PostgreSQL is running
-   - Check connection string in `.env` file
-   - Ensure database user has proper permissions
+Activate the virtual environment and reinstall dependencies:
 
-2. **Module Not Found Errors**
-   - Ensure virtual environment is activated
-   - Reinstall dependencies: `pip install -r requirements.txt`
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-3. **Permission Errors**
-   - Check file permissions for data directories
+### Unexpected port
 
-## Support
+The supported demo launcher explicitly serves port 5000. Stop any existing process using that port before retrying.
 
-For questions or support, please contact the development team or open an issue on the repository. 
+### No sample records
+
+Start `run_app.py` once. If sample records are not created, verify write access to `eviction_data/`.
+
+## Security
+
+Eviction records can contain personal and financial information. Use synthetic demo data and review [SECURITY.md](SECURITY.md) before deploying or sharing sample data.

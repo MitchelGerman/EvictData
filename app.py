@@ -52,31 +52,14 @@ from models.report import Report, ReportDelivery
 from models.activity_log import ActivityLog
 from models.setting import Setting
 
-# Import routes
+# Import only route modules that are present in this repository.
+# Remaining modules are documented as planned full-mode work.
 from routes.auth import auth_bp
-from routes.dashboard import dashboard_bp
-from routes.properties import property_bp
-from routes.tenants import tenant_bp
-from routes.leases import lease_bp
 from routes.evictions import eviction_bp
-from routes.documents import document_bp
-from routes.payments import payment_bp
-from routes.reports import report_bp
-from routes.api import api_bp
-from routes.admin import admin_bp
 
-# Register blueprints
+# Register available blueprints.
 app.register_blueprint(auth_bp)
-app.register_blueprint(dashboard_bp)
-app.register_blueprint(property_bp, url_prefix='/properties')
-app.register_blueprint(tenant_bp, url_prefix='/tenants')
-app.register_blueprint(lease_bp, url_prefix='/leases')
 app.register_blueprint(eviction_bp, url_prefix='/evictions')
-app.register_blueprint(document_bp, url_prefix='/documents')
-app.register_blueprint(payment_bp, url_prefix='/payments')
-app.register_blueprint(report_bp, url_prefix='/reports')
-app.register_blueprint(api_bp, url_prefix='/api')
-app.register_blueprint(admin_bp, url_prefix='/admin')
 
 @login_manager.user_loader
 def load_user(user_id):

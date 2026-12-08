@@ -3,7 +3,13 @@ import datetime
 import os
 import json
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
-from werkzeug.urls import url_parse
+try:
+    from werkzeug.urls import url_parse
+except ImportError:
+    from urllib.parse import urlparse
+
+    def url_parse(url):
+        return urlparse(url)
 import stripe
 from dotenv import load_dotenv
 

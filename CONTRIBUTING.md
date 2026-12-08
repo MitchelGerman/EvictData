@@ -1,113 +1,58 @@
-# Contributing to Eviction Management System
+# Contributing
 
-Thank you for considering contributing to the Eviction Management System! This document outlines the process for contributing to the project.
+Contributions are welcome. Please follow the repository's [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Code of Conduct
+## Report bugs or request enhancements
 
-By participating in this project, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md). Please read it before contributing.
+- Search existing issues at <https://github.com/MitchelGerman/EvictData/issues>.
+- Open a bug report with reproduction steps, expected behavior, actual behavior, and a minimal example.
+- Open an enhancement issue with the user problem and a concrete usage example.
 
-## How Can I Contribute?
+## Development setup
 
-### Reporting Bugs
+```bash
+git clone https://github.com/MitchelGerman/EvictData.git
+cd EvictData
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python run_app.py
+```
 
-- **Ensure the bug was not already reported** by searching on GitHub under [Issues](https://github.com/yourusername/eviction-management-system/issues).
-- If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/yourusername/eviction-management-system/issues/new). Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
+Use test data only. Do not include real tenant names, addresses, court records, credentials, or payment details.
 
-### Suggesting Enhancements
+## Workflow
 
-- **Ensure the enhancement was not already suggested** by searching on GitHub under [Issues](https://github.com/yourusername/eviction-management-system/issues).
-- If you're unable to find an open issue addressing the enhancement, [open a new one](https://github.com/yourusername/eviction-management-system/issues/new). Be sure to include a **title and clear description**, as much relevant information as possible, and **examples of how the enhancement would be used**.
+1. Create a branch from the repository's current default branch.
+2. Keep changes focused and avoid unrelated cleanup.
+3. Update documentation for user-facing behavior.
+4. Add or update pytest coverage.
+5. Run formatting, lint, and tests locally.
+6. Open a pull request at <https://github.com/MitchelGerman/EvictData/compare>.
 
-### Pull Requests
+Use the repository's current default branch when creating branches; do not assume a branch name from an older copy of this guide.
 
-1. **Fork the repository** and create your branch from `main`.
-2. **Clone your fork** to your local machine.
-3. **Install development dependencies** using `pip install -r requirements.txt`.
-4. **Make your changes** and add tests if applicable.
-5. **Run the tests** to ensure they pass.
-6. **Commit your changes** with a clear and descriptive commit message.
-7. **Push to your fork** and [submit a pull request](https://github.com/yourusername/eviction-management-system/compare).
+## Coding standards
 
-## Development Setup
+- Follow PEP 8 for Python code.
+- Use descriptive names and docstrings for non-obvious functions.
+- Keep routes, data access, and timeline calculations easy to test.
+- Never commit `.env`, API keys, database files, or private eviction datasets.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/eviction-management-system.git
-   cd eviction-management-system
-   ```
+## Validation
 
-2. **Create a virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+Run the following before opening a pull request:
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+python -m pytest
+flake8 app.py local_app.py simplified_app.py eviction_timeline_calculator.py models routes tests
+```
 
-4. **Set up environment variables**
-   Create a `.env` file in the root directory with the following variables:
-   ```
-   STRIPE_SECRET_KEY=sk_test_51QxEvPFM2CXXOJ1example000000000000000000000000000000000000000000
-   STRIPE_PUBLIC_KEY=pk_test_51QxEvPFM2CXXOJ1example000000000000000000000000000000000000000000
-   SECRET_KEY=dev-key-for-development
-   ```
-   
-   Note: Use Stripe test keys, not production keys, for development.
+For UI changes, also start `python run_app.py` and manually verify the affected page and API response.
 
-5. **Run the application**
-   ```bash
-   python app.py
-   ```
+## Pull request expectations
 
-## Coding Standards
-
-- Follow [PEP 8](https://www.python.org/dev/peps/pep-0008/) style guidelines for Python code.
-- Use meaningful variable and function names.
-- Write docstrings for functions and classes.
-- Include comments where necessary to explain complex logic.
-- Write unit tests for new features.
-
-## Git Workflow
-
-1. **Create a branch** for your feature or bugfix.
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-   or
-   ```bash
-   git checkout -b fix/your-bugfix-name
-   ```
-
-2. **Make your changes** and commit them with a descriptive message.
-   ```bash
-   git commit -m "Add feature: description of your feature"
-   ```
-
-3. **Push your branch** to your fork.
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-4. **Create a pull request** to the main repository.
-
-## Pull Request Guidelines
-
-- Ensure your code follows the coding standards.
-- Update the documentation if necessary.
-- Include tests for new features.
-- Ensure all tests pass.
-- Keep pull requests focused on a single change.
-- Link any relevant issues in the pull request description.
-
-## Additional Resources
-
-- [Flask Documentation](https://flask.palletsprojects.com/)
-- [Pandas Documentation](https://pandas.pydata.org/docs/)
-- [Stripe API Documentation](https://stripe.com/docs/api)
-
-## Questions?
-
-If you have any questions or need help, please feel free to open an issue with the "question" label. 
+- Explain the problem and the implementation.
+- Include test coverage or explain why coverage is not applicable.
+- Link a relevant issue when one exists.
+- Preserve existing user-visible behavior unless the change explicitly documents a new behavior.
